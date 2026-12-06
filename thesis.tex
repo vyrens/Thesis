@@ -1,0 +1,1760 @@
+%% Le lingue utilizzate, che verranno passate come opzioni al pacchetto babel. Come sempre, l'ultima indicata sarà quella primaria.
+%% Se si utilizzano una o più lingue diverse da "italian" o "english", leggere le istruzioni in fondo.
+\def\thudbabelopt{english,italian}
+%% Valori ammessi per target: bach (tesi triennale), mst (tesi magistrale), phd (tesi di dottorato).
+%% Valori ammessi per aauheader: '' (vuoto -> nessun header Alpen Adria Univeristat), aics (Department of Artificial Intelligence and Cybersecurity), informatics (Department of Informatics Systems). Il nome del dipartimento è allineato con la versione inglese del logo UniUD.
+%% Valori ammessi per style: '' (vuoto -> stile moderno), old (stile tradizionale).
+\documentclass[target=bach,aauheader=,style=]{thud}
+\usepackage{lmodern}
+
+%% --- Informazioni sulla tesi ---
+%% Per tutti i tipi di tesi
+% Scommentare quello di interesse, o mettete quello che vi pare
+\course{Internet of Things, Big Data, Machine Learning}
+%\course{Internet of Things, Big Data e Web}
+%\course{Matematica}
+%\course{Comunicazione Multimediale e Tecnologie dell'Informazione}
+\title{Thermonest: \\ piattaforma web per il monitoraggio \\ di sensori IoT e la visualizzazione dei dati in tempo reale}
+\author{Lovepreet Singh}
+\supervisor{Prof.\ Ivan Scagnetto}
+%%\cosupervisor{Arch.\ Rambaldo Melandri \and Dott.\ Giorgio Perozzi}
+%%\tutor{Guido Necchi}
+%% Campi obbligatori: \title, \author e \course.
+%% Altri campi disponibili: \reviewer, \tutor, \chair, \date (anno accademico, calcolato in automatico), \rights
+%% Con \supervisor, \cosupervisor, \reviewer e \tutor si possono indicare più nomi separati da \and.
+%% Per le sole tesi di dottorato:
+%%\phdnumber{313}
+%%\cycle{XXVIII}
+\contacts{Via della Sintassi Astratta, 0/1\\65536 Gigatera --- Italia\\+39 0123 456789\\\texttt{http://www.example.com}\\\texttt{inbox@example.com}}
+
+%% --- Pacchetti consigliati ---
+%% pdfx: per generare il PDF/A per l'archiviazione. Necessario solo per la versione finale
+\usepackage[a-1b]{pdfx}
+%% hyperref: Regola le impostazioni della creazione del PDF... più tante altre cose. Ricordarsi di usare l'opzione pdfa.
+\usepackage[pdfa]{hyperref}
+%% tocbibind: Inserisce nell'indice anche la lista delle figure, la bibliografia, ecc.
+
+\usepackage[section]{placeins}
+\usepackage{wrapfig}
+\usepackage{listings}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{amsmath}
+
+
+\lstdefinelanguage{JavaScript}{
+  keywords={const, let, var, function, return, if, else, for, while, break,
+            switch, case, new, try, catch, finally, throw, class, extends,
+            import, from, export, default, async, await},
+  keywordstyle=\color{blue}\bfseries,
+  ndkeywords={true, false, null, undefined},
+  ndkeywordstyle=\color{codepurple}\bfseries,
+  identifierstyle=\color{black},
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  commentstyle=\color{gray}\ttfamily,
+  stringstyle=\color{codegreen}\ttfamily,
+  morestring=[b]',
+  morestring=[b]",
+  alsoletter={<,>,/},
+  morekeywords={<Router>,</Router>,<Routes>,</Routes>,
+                <Route,</Route>,<Drawer,</Drawer>,
+                <Dashboard>,<HistoricalData>,
+                <Analytics>,<Profile>, />, useEffect, useState,
+                <Card, <CardContent,>,<Typography,</Typography>, </CardContent>, </Card>,
+                }
+}
+
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{gray},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codegreen},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=4
+}
+
+\lstset{style=mystyle}
+
+%% --- Stili di pagina disponibili (comando \pagestyle) ---
+%% sfbig (predefinito): Apertura delle parti e dei capitoli col numero grande; titoli delle parti e dei capitoli e intestazioni di pagina in sans serif.
+%% big: Come "sfbig", solo serif.
+%% plain: Apertura delle parti e dei capitoli tradizionali di LaTeX; intestazioni di pagina come "big".
+
+\begin{document}
+\maketitle
+
+%% Dedica (opzionale)
+\begin{dedication}
+	My body may be present,\\
+    but my soul is on the Beach.\\
+    - Heartman, Death Stranding
+\end{dedication}
+
+%% Ringraziamenti (opzionali)
+%%\acknowledgements
+%%Sed vel lorem a arcu faucibus aliquet eu semper tortor. Aliquam dolor lacus, semper vitae ligula sed, blandit iaculis leo. Nam pharetra lobortis leo nec auctor. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Fusce ac risus pulvinar, congue eros non, interdum metus. Mauris tincidunt neque et aliquam imperdiet. Aenean ac tellus id nibh pellentesque pulvinar ut eu lacus. Proin tempor facilisis tortor, et hendrerit purus commodo laoreet. Quisque sed augue id ligula consectetur adipiscing. Vestibulum libero metus, lacinia ac vestibulum eu, varius non arcu. Nam et gravida velit.
+
+%% Sommario (opzionale)
+\abstract
+La diffusione delle tecnologie IoT e dei sistemi intelligenti per la casa ha favorito lo sviluppo di soluzioni
+per il monitoraggio ambientale in ambito domestico e professionale.
+
+Thermonest è una piattaforma di monitoraggio ambientale capace di acquisire, archiviare e visualizzare in tempo reale
+i dati provenienti da sensori collegati a un microcontrollore Arduino Nano Matter. Il sistema permette di
+monitorare la temperatura, l'umidità, la pressione atmosferica e la qualità dell'aria in modo chiaro e intuitivo.
+
+Il progetto è nato dall'esigenza di sviluppare un'alternativa a piattaforme già esistenti sul mercato
+come Home Assistant, con l'obiettivo di creare una soluzione sicura, più semplice e personalizzabile. 
+%% Indice
+\tableofcontents
+
+%% Lista delle tabelle (se presenti)
+%\listoftables
+
+%% Lista delle figure (se presenti)
+%\listoffigures
+
+%% Corpo principale del documento
+\mainmatter
+
+%% Parte
+%% La suddivisione in parti è opzionale; solitamente sono sufficienti i capitoli.
+%\part{Parte}
+
+\chapter{Stato dell'arte}
+Esistono numerose soluzioni commerciali e \textit{open source}\footnote{Open source: software il cui codice sorgente è pubblico.} che consentono di monitorare
+l'ambiente della casa, tra queste, quella che ha ispirato Thermonest è sicuramente Home Assistant.
+\FloatBarrier
+\section{Home Assistant}
+Home Assistant è una piattaforma open source per la domotica che consente di monitorare e automatizzare dispositivi intelligenti tramite i 
+protocolli MQTT, HTTP o WebSocket. Offre, inoltre, una dashboard web (Figura \ref{fig:dashboard_HomeAssistant}) e mobile per visualizzare i dati rilevati dai sensori e creare automazioni
+per le luci, il clima e altri sistemi per la domotica.
+
+\subsection{Limitazioni per il monitoraggio ambientale}
+Nonostante Home Assistant sia un sistema con moltissimi punti di forza, nel contesto del monitoraggio ambientale presenta due problematiche:
+\begin{enumerate}
+    \item gestione dei dati in caso di disconnessione: Home Assistant non prevede un modo nativo per salvare i dati rilevati dai sensori in locale;
+    \item database non efficiente: Home Assistant utilizza database relazionali non ottimizzati per dati \textit{time-series}\footnote{Database time-series: database ottimizzato per archiviare dati strutturati come coppia timestamp-valore.}.
+\end{enumerate}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{assets/Screenshot 2026-02-09 at 13-29-40 Home Assistant.jpg}
+    \caption{Dashboard Home Assistant.}
+    \label{fig:dashboard_HomeAssistant}
+\end{figure}
+\FloatBarrier
+
+
+\section{Thermonest}
+Thermonest nasce dalla necessità di una soluzione per un sistema IoT distribuito che si occupa del monitoraggio ambientale utilizzando
+un Arduino Nano Matter per la raccolta dei dati. 
+Il progetto sarà completamente \textit{open source} quando la
+\textit{repository}\footnote{Repository: luogo su GitHub in cui è archiviato il codice sorgente.} sarà resa pubblica su GitHub.
+
+L'integrazione di Auth0, oltre a offrire un sistema per garantire l'autenticazione, permette di gestire gli utenti che possono accedere alla dashboard
+per vedere i dati ambientali della casa, creando account per gli altri membri della famiglia.
+
+Inoltre, Thermonest offre la gestione automatica dei dati in caso di disconnessione e un database ottimizzato per i dati \textit{time-series}.
+
+
+\FloatBarrier
+
+%% Capitolo
+\chapter{Architettura del sistema}
+Thermonest è un sistema composto dalle seguenti parti principali: Arduino e script Python per l'acquisizione dei dati,
+server in Node.js, InfluxDB per salvare i dati e frontend in React.
+
+%% Sezione
+\section{Analisi dei requisiti}
+L'analisi dei requisiti individua le funzionalità che devono essere soddisfatte dal sistema per garantirne il funzionamento;
+i requisiti si suddividono in requisiti funzionali e requisiti non funzionali.
+%% Sottosezione
+\subsection{Requisiti funzionali}
+I requisiti funzionali del sistema Thermonest sono i seguenti:
+
+\begin{enumerate}
+    \item acquisire i dati ambientali da sensori collegati al microcontrollore Arduino Nano Matter;
+    \item supportare il monitoraggio di tutti i sensori connessi all'Arduino;
+    \item inviare i dati a un server per il salvataggio in un database;
+    \item visualizzare i dati raccolti in tempo reale tramite una pagina web;
+    \item avere la possibilità di consultare uno storico dei dati raccolti;
+    \item autorizzare soltanto gli utenti iscritti ad accedere e utilizzare il sistema.
+\end{enumerate}
+
+\subsection{Requisiti non funzionali}
+I requisiti non funzionali del sistema Thermonest sono i seguenti:
+\begin{enumerate}
+    \item avere un ritardo minimo nella visualizzazione dei dati;
+    \item gestire più sensori contemporaneamente;
+    \item l'interfaccia utente deve essere facile da usare;
+    \item gestire il salvataggio dei dati anche in caso di perdita di connessione;
+    \item consentire l'aggiunta di sensori nuovi.
+\end{enumerate}
+
+\section{Casi d'uso}
+\FloatBarrier
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{assets/useCases.jpg}
+    \caption{Diagramma dei casi d'uso}
+    \label{fig:diagramma_casi_uso}
+\end{figure}
+
+Il diagramma dei casi d'uso è un diagramma delle funzioni o servizi offerti da un sistema ed è molto utile per rappresentarlo
+come una "\textit{black box}"\footnote{Black box: sistema di cui non si conoscono le operazioni interne.} che permette agli
+utenti di vedere le funzionalità disponibili senza sapere come sono state implementate.
+
+Nella figura~\ref{fig:diagramma_casi_uso} gli attori sono l'utente che interagisce con Thermonest e
+il sistema Smart Home. I casi d'uso principali descrivono due flussi funzionali:
+\begin{enumerate}
+  \item \textbf{Autenticazione e invio dati}: l'utente, una volta autenticato, avvia l'acquisizione dei dati dai sensori e ne autorizza la trasmissione al sistema.
+  \item \textbf{Visualizzazione dashboard}: l'utente autenticato accede a un'interfaccia per consultare i dati storici e in tempo reale.
+\end{enumerate}
+In entrambi i casi, gli errori di autenticazione bloccano l'accesso alle funzionalità.
+\FloatBarrier
+
+
+\section{Diagramma architetturale del sistema}
+\FloatBarrier
+Thermonest è un'applicazione IoT distribuita le cui componenti sono eseguite su nodi separati,
+connessi tra loro tramite la rete. Questa architettura consente di avere modularità, scalabilità e la separazione delle responsabilità
+tra i diversi livelli del sistema.
+
+L'architettura di Thermonest ha tre livelli principali che garantiscono efficienza e sicurezza utilizzando
+diverse tecnologie in base alle necessità:
+\begin{enumerate}
+    \item \textbf{Livello di acquisizione:} raccoglie i dati tramite i sensori fisici collegati all'Arduino e
+    uno script Python che si occupa della validazione dei dati, dell'autenticazione tramite Auth0 e dell'invio dei dati al server.
+    \item \textbf{Backend:} fornisce un server implementato in Node.js, distribuito sulla piattaforma cloud Render, e InfluxDB, 
+    un database time-series.
+    Anch'esso è reso sicuro mediante l'integrazione di Auth0 durante la comunicazione tramite WebSocket e API REST.
+    \item \textbf{Frontend:} sviluppato in React ed ospitato su Vercel, offre una dashboard interattiva
+    per la visualizzazione dei dati una volta eseguito il \textit{login} tramite Auth0. \\   
+    Inoltre, il frontend fornisce un'alternativa alla dashboard in React mediante il protocollo Matter\footnote{Matter: standard di comunicazione per dispositivi IoT sviluppato dalla Connectivity Standards Alliance (CSA).}, 
+    il quale permette di vedere sull'iPhone, ad esempio nell'app Casa, i valori letti dai sensori collegati al microcontrollore Arduino Nano Matter. 
+\end{enumerate}
+Di seguito è riportato il diagramma architetturale di Thermonest:
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{assets/architecture.jpg}
+    \caption{Diagramma architetturale del sistema.}
+    \label{fig:diagramma_architetturale}
+\end{figure}
+\FloatBarrier
+
+\FloatBarrier
+\section{Diagramma di sequenza}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{assets/sequenceDiagram.jpg}
+    \caption{Diagramma di sequenza.}
+    \label{fig:diagramma_sequenza}
+\end{figure}
+\FloatBarrier
+Il diagramma di sequenza è un diagramma UML che rappresenta l'interazione tra le varie componenti del sistema in ordine temporale. \\
+La figura~\ref{fig:diagramma_sequenza} mostra il flusso della comunicazione tra l'utente, il microcontrollore Arduino Nano Matter,
+lo script Python, Auth0, server Node.js, il database, la dashboard e i sistemi di casa intelligente. Dal diagramma è facile capire come avviene
+l'autenticazione, l'acquisizione e l'invio dei dati e come vengono gestite alcune situazioni particolari:
+\begin{enumerate}
+    \item \textbf{Autenticazione riuscita}: lo script Python può acquisire i dati e inviarli al server, che dopo la verifica del \textit{token} li memorizza nel database e li rende disponibili per la dashboard.
+    \item \textbf{Autenticazione fallita}: lo script Python non può essere utilizzato per acquisire e inviare i dati.
+    \item \textbf{Backend non disponibile}: lo script Python memorizza i dati in un file locale e li invia automaticamente quando rileva la connessione con il backend.
+\end{enumerate}
+Questo tipo di diagramma consente di visualizzare in modo chiaro e intuitivo l'ordine delle interazioni tra le varie parti
+del sistema e di vedere in modo immediato come si comporta il sistema durante alcuni casi particolari.
+
+\section{Modello di sviluppo}
+Per lo sviluppo del progetto Thermonest è stato adottato un modello di sviluppo agile e si è usato un approccio iterativo e incrementale per
+realizzare il sistema attraverso cicli di sviluppo brevi. Ogni iterazione comprende attività di analisi delle funzionalità da implementare,
+progettazione, sviluppo e testing.
+
+Questo modello ha consentito di integrare gradualmente i vari elementi del sistema e di individuare eventuali errori causati dall'aggiunta 
+di nuovi componenti durante lo sviluppo. Nel corso delle iterazioni sono stati aggiunti l'autenticazione con Auth0, il salvataggio dei dati in locale,
+l'integrazione con i sistemi di casa intelligente e miglioramenti all'esperienza utente e alla sicurezza complessiva del sistema.
+
+\chapter{Implementazione}
+In questo capitolo è descritto lo sviluppo di Thermonest, spiegando in dettaglio le tecnologie e le scelte adottate per la creazione delle diverse componenti
+che formano questa applicazione IoT distribuita. Come anticipato nel capitolo precedente, il progetto ha un'architettura modulare, suddivisa in tre livelli che verranno analizzati
+nel corso del capitolo.
+
+\section{Configurazione del sistema}
+La seguente sezione descrive le configurazioni necessarie per l'esecuzione corretta del sistema Thermonest; per la realizzazione di questo progetto è stato necessario
+un ambiente di sviluppo composto da una serie di requisiti hardware e software.
+
+\subsection{Requisiti hardware}
+Thermonest richiede il seguente hardware per il funzionamento corretto:
+\begin{itemize}
+    \item Arduino Nano Matter per l'acquisizione dei dati;
+    \item sensori ambientali;
+    \item personal computer.
+\end{itemize}
+
+\subsection{Requisiti software}
+Per la parte software, invece, il sistema ha bisogno dell'installazione di:
+\begin{itemize}
+    \item Arduino IDE per caricare lo sketch sul microcontrollore;
+    \item Python 3.x per lo script di invio dati dall'Arduino al server;
+    \item Node.js e npm, necessari se si ha bisogno di un server locale;
+    \item React e Vite per il frontend dell'applicazione;
+    \item InfluxDB per il salvataggio dei dati;
+    \item servizio di hosting (opzionale).
+\end{itemize}
+
+\subsection{Configurazione delle variabili d'ambiente}
+Il sistema utilizza delle variabili d'ambiente, salvate nei file \texttt{.env} e \texttt{config.py}, necessarie per la comunicazione tra le varie componenti di Thermonest.
+I file \texttt{.env} (environment) sono file di configurazione che definiscono variabili d'ambiente e servono per non scrivere informazioni sensibili direttamente nel codice. 
+
+\subsubsection{Script Python}
+Il file \texttt{config.py} è stato utilizzato insieme allo script Python per comunicare con Auth0, senza esporre nel codice informazioni sensibili. Esso contiene le seguenti variabili:
+\begin{itemize}
+    \item \textbf{AUTH0}:
+    \begin{itemize}
+        \item domain, il dominio univoco dell'istanza Auth0;
+        \item client\_id, l'identificatore pubblico dell'applicazione registrata su Auth0;
+        \item client\_secret, la chiave segreta per l'autenticazione;
+        \item audience, l'identificatore dell'API per ottenere il token di accesso.
+    \end{itemize}
+    \item \textbf{Device}:
+    \begin{itemize}
+        \item name, il nome del dispositivo di acquisizione dati;
+        \item baudrate, il baudrate scelto nello sketch Arduino.
+    \end{itemize}
+\end{itemize}
+Anche per Node.js e React, sono state configurate delle variabili nei rispettivi file \texttt{.env} da caricare su Vercel e Render.
+\subsubsection{Backend}
+Il contenuto del file \texttt{.env} per il backend è il seguente:
+\begin{itemize}
+    \item \textbf{InfluxDB}:
+    \begin{itemize}
+        \item url, l'URL di InfluxDB;
+        \item token, il token ottenuto da InfluxDB per operazioni di lettura e scrittura;
+        \item org, organizzazione scelta in InfluxDB;
+        \item bucket, il bucket da cui leggere e scrivere i valori.
+    \end{itemize}
+    \item \textbf{Auth0}:
+    \begin{itemize}
+        \item domain, il dominio univoco dell'istanza Auth0;
+        \item audience, identificatore API per ottenere token di accesso.
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{Frontend}
+Il contenuto del file \texttt{.env} per il frontend è il seguente:
+\begin{itemize}
+    \item \textbf{Auth0}:
+    \begin{itemize}
+        \item domain, il dominio univoco dell'istanza Auth0;
+        \item audience, identificatore API per ottenere token di accesso.
+    \end{itemize}
+    \item \textbf{API:}
+    \begin{itemize}
+        \item API URL: specifica l'URL del server.
+    \end{itemize}
+\end{itemize}
+
+\section{Arduino Nano Matter}
+Il microcontrollore Arduino Nano Matter è stato scelto per la sua compatibilità con lo standard Matter e per la capacità di comunicare in
+ecosistemi di casa intelligente basati su rete Thread\footnote{Thread: protocollo di rete mesh a basso consumo energetico basato su IPv6.}.
+
+\subsection{Librerie utilizzate}
+In questo progetto, Arduino Nano Matter esegue uno \textit{sketch}\footnote{Sketch: programma contenente le istruzioni da eseguire sul microcontrollore.}
+che gestisce la lettura dei sensori e la comunicazione tramite Matter e porta seriale. Le librerie utilizzate sono:
+\begin{itemize}
+    \item \texttt{Matter.h}, abilita il supporto al protocollo Matter;
+    \item \texttt{MatterTemperature.h}, gestisce la visualizzazione del sensore di temperatura come accessorio Matter;
+    \item \texttt{MatterHumidity.h}, gestisce la visualizzazione dell'umidità;
+    \item \texttt{MatterAirQuality.h}, consente di esporre lo stato della qualità dell'aria;
+    \item \texttt{MatterPressure.h}, integra il sensore della pressione con Matter (non supportato da Apple HomeKit);
+    \item \texttt{Adafruit\_BMP085.h}, libreria utilizzata per il sensore BMP180;
+    \item \texttt{DHT.h}, utilizzata per leggere i valori di temperatura e umidità;
+    \item \texttt{MQ135.h}, per la lettura della qualità dell'aria.
+\end{itemize}
+
+\subsection{Funzioni principali dello sketch}
+Lo \textit{sketch} Arduino svolge le seguenti funzioni principali:
+
+\begin{enumerate}
+    \item \textbf{Setup:}
+    \begin{enumerate}
+        \item configura la porta seriale;
+        \item inizializza i vari sensori e i loro corrispondenti per Matter;
+        \item verifica la presenza della rete Thread e la \textit{commission} dei dispositivi Matter.
+    \end{enumerate}
+
+    \item \textbf{Loop:}
+    \begin{enumerate}
+        \item legge i dati rilevati dai sensori;
+        \item converte i ppm della qualità dell'aria in \textit{enum} compatibile con Matter;
+        \item scrive in seriale i valori rilevati;
+        \item aggiorna i valori dei sensori Matter, rendendoli visibili su dispositivi compatibili.
+    \end{enumerate}
+
+    \item \textbf{Gestione decommissioning:}
+    \begin{enumerate}
+        \item premendo il pulsante integrato sull'Arduino Nano Matter, l'utente può fare il decommissioning del dispositivo Matter;
+        \item interrompe la connessione alla rete Thread e resetta l'Arduino Nano Matter allo stato di pairing.
+    \end{enumerate}
+\end{enumerate}
+
+\subsubsection{Dettagli del codice dello sketch}
+Il codice caricato nella memoria del microcontrollore è più articolato rispetto a un progetto Arduino dedicato alla sola lettura dei sensori ambientali.
+Questo perché è necessario integrare lo standard Matter e garantire che i dati vengano visualizzati correttamente nei sistemi di casa intelligente.
+
+In una configurazione senza Matter, il programma si limiterebbe a inizializzare i sensori, leggere i valori e inviarli tramite seriale. Nel caso di Thermonest,
+è invece necessario adattare i dati per lo standard Matter:
+
+\begin{enumerate}
+    \item inizializzare Matter: \begin{lstlisting}[language=C++]
+Matter.begin();
+
+matter_temp_sensor.begin();
+
+matter_humidity_sensor.begin();
+
+matter_airquality_sensor.begin();
+
+matter_pressure_sensor.begin();\end{lstlisting}
+    \item gestire il \textit{commissioning}:\begin{lstlisting}[language=C++]
+while (!Matter.isDeviceCommissioned()) {
+    delay(200);
+    decommission_handler();
+  }\end{lstlisting}
+
+    \item verificare la connessione alla rete Thread:\begin{lstlisting}[language=C++]
+Serial.println("Waiting for Thread network...");
+  while (!Matter.isDeviceThreadConnected()) {
+    delay(200);
+    decommission_handler();
+  }
+  Serial.println("Connected to Thread network");\end{lstlisting}
+    
+    \item esporre i valori letti in modo conforme allo standard Matter;
+    \item pubblicare i dati seguendo lo standard Matter;
+    \item gestione del \textit{decommissioning}:\begin{lstlisting}[language=C++]
+if (digitalRead(BTN_BUILTIN) == LOW) {
+    Matter.decommission();
+}\end{lstlisting}
+\end{enumerate}
+Oltre alla pubblicazione tramite Matter, i dati vengono inviati attraverso la porta seriale nel seguente formato:
+\begin{lstlisting}[language=C++]
+Serial.printf("temperature=%.2f,humidity=%.2f,air_quality=%.2f,pressure=%.2f\n",
+              temp, humidity, air_quality, pressure);
+\end{lstlisting}
+Questo \textit{output} viene utilizzato nello script Python, che si occupa della validazione delle misurazioni e dell'invio dei dati al server.
+
+\subsection{Circuito e sensori}
+\begin{wrapfigure}{r}{0.45\textwidth}
+    \vspace{-1cm}
+    \centering
+    \includegraphics[angle=90, width=0.45\textwidth]{assets/schemaArduino.jpg}
+    \caption{Circuito Arduino Nano Matter.}
+    \label{fig:circuito}
+\end{wrapfigure}
+
+Per l'acquisizione dei dati sono stati utilizzati tre sensori principali, collegati all'Arduino Nano Matter:
+
+\begin{itemize}
+    \item \textbf{DHT11}: misura la temperatura e l'umidità;
+    \item \textbf{BMP180}: rileva la pressione atmosferica;
+    \item \textbf{MQ135}: stima la qualità dell'aria in base alla presenza di specifici gas inquinanti.
+\end{itemize}
+Nella figura~\ref{fig:circuito} è possibile osservare il collegamento di tutti i sensori al microcontrollore.
+
+\section{Matter}
+Matter è uno standard \textit{open source} per la domotica, nato nel 2019 con il nome “Connected Home over IP”. 
+Basato su IP, Matter permette di costruire ecosistemi IoT affidabili e sicuri. Lo standard è sviluppato da un consorzio di aziende, tra cui Apple, Amazon, Google, Samsung ed altre, chiamato Connectivity Standards Alliance (CSA).
+
+Matter gestisce la connessione tra dispositivi usando Thread, le cui caratteristiche principali sono:
+\begin{itemize}
+    \item \textbf{Semplicità:} configurazione automatica dei dispositivi.
+    \item \textbf{Sicurezza:} tutti i dispositivi sono autenticati e la comunicazione è protetta tramite crittografia end-to-end.
+    \item \textbf{Affidabilità:} la rete mantiene la connessione anche in caso di guasto di qualche nodo.
+    \item \textbf{Efficienza:} basso consumo energetico.
+    \item \textbf{Scalabilità:} supporta molti dispositivi senza peggiorare le prestazioni.
+\end{itemize}
+Nel contesto di Thermonest, Matter è stato utilizzato come alternativa alla Dashboard realizzata in React, per visualizzare facilmente dall'iPhone, tramite l'app Home, i dati della temperatura, dell'umidità e della qualità dell'aria. In questo momento la visualizzazione della pressione tramite Matter non è supportata da HomeKit di Apple e quindi non è stato possibile testarla.
+
+\section{Script Python per l'acquisizione e l'invio dei dati}
+Lo script Python \texttt{sensor-monitor-auth.py} è il collegamento tra il microcontrollore Arduino Nano Matter e il backend Node.js di Thermonest, esso fornisce:
+\begin{enumerate}
+    \item la lettura dei dati inviati da Arduino attraverso la porta seriale;
+    \item l'autenticazione del microcontrollore tramite Auth0;
+    \item l'invio dei valori letti dai sensori al server;
+    \item robustezza in caso di disconnessioni o errori.
+\end{enumerate}
+
+\subsection{Lettura e validazione dei dati dai sensori}
+I dati vengono letti utilizzando la libreria \textit{serial\_port\_reader}, ogni riga contiene le misurazioni dei sensori nel seguente formato:
+\begin{lstlisting}[language=Python]
+temperature=22.5,humidity=50.0,air_quality=400,pressure=101325
+\end{lstlisting}
+Lo script scompone queste stringhe e le converte in un dizionario Python per una gestione più semplice, un esempio della struttura del dizionario è il seguente:
+\begin{lstlisting}[language=Python]
+{
+    "temperature": 22.5,
+    "humidity": 50.0,
+    "air_quality": 400,
+    "pressure": 101325
+}
+\end{lstlisting}
+Ogni chiave rappresenta una grandezza fisica rilevata dai sensori ambientali e il valore associato corrisponde alla misurazione ottenuta. Questo formato permette allo script
+di accedere rapidamente ai singoli valori tramite la loro chiave.
+
+Successivamente, lo script aggiunge delle informazioni addizionali necessarie per l'identificazione e tracciabilità della misurazione, come il nome del dispositivo e l'orario in cui
+è stata effettuata la lettura.
+
+\begin{lstlisting}[language=Python]
+{
+    "source": "Arduino Nano Matter",
+    "timestamp": "2026-02-13T10:15:30.123456+00:00",
+    "data": {
+        "temperature": 22.5,
+        "humidity": 50.0,
+        "air_quality": 400,
+        "pressure": 101325
+    }
+}
+\end{lstlisting}
+Il campo \texttt{source} identifica il dispositivo che ha rilevato la misurazione, il campo \texttt{timestamp} rappresenta l'istante della lettura nel formato ISO 8601\cite{iso8601} in UTC
+per garantire la compatibilità con InfluxDB e il campo \texttt{data} contiene i valori dei sensori.
+
+Se la riga ricevuta non contiene dati validi o presenta errori di formattazione, lo script la ignora e continua l'esecuzione, prevenendo l'invio di dati non corretti.
+
+\subsection{Caching dei dati}
+Thermonest è progettato in modo da garantire l'affidabilità anche in presenza di errori di connessione ed errori di comunicazione con il server,
+per questo motivo, lo script implementa una funzione di caching locale dei dati che a causa di qualche guasto non riescono a essere inviati con successo.
+
+Quando si riscontra un errore durante l'invio dei dati tramite WebSocket, i valori non vengono scartati ma sono salvati, insieme al rispettivo \texttt{source} e \texttt{timestamp},
+in un file locale in formato JSON. Se il file è già esistente, i nuovi valori vengono aggiunti dopo i dati precedenti già salvati, altrimenti viene creato un file nuovo.
+
+\begin{lstlisting}[language=Python]
+entry = {
+    "source": "Arduino Nano Matter",
+    "timestamp": "2026-02-13T10:15:30.123456+00:00",
+    "data": {
+        "temperature": 22.5,
+        "humidity": 50.0,
+        "air_quality": 400,
+        "pressure": 101325
+    }
+}
+\end{lstlisting}
+Il caching si attiva automaticamente quando si rileva un errore durante la trasmissione tramite WebSocket:
+
+\begin{lstlisting}[language=Python]
+try:
+    sio.emit("sensor-data", {
+    "source": config.DEVICE["name"],
+    "timestamp": timestamp,
+    "data": data
+    })
+except Exception as e:
+    print(f"WebSocket send failed: {e}, caching write...")
+    cache_failed_write(data, timestamp)
+\end{lstlisting}
+Infine, lo script prova in automatico a inviare di nuovo i dati salvati nel file JSON mediante la funzione \texttt{retry\_cached\_writes()} che legge
+il file e invia il suo contenuto al server:
+\begin{lstlisting}[language=Python]
+def retry_cached_writes():
+    if not CACHE_FILE.exists():
+        return
+    try:
+        cached = json.loads(CACHE_FILE.read_text())
+        if not cached:
+            return
+        print(f"Retrying {len(cached)} cached writes...")
+
+        failed = []
+
+        for entry in cached:
+            try:
+                sio.emit("sensor-data", entry)
+            except Exception as e:
+                print(f"Failed to resend cached entry: {e}")
+                failed.append(entry)
+        
+        if failed:
+            CACHE_FILE.write_text(json.dumps(failed, indent=2))
+            print(f"{len(failed)} writes still failed and remain in cache")
+        else:
+            CACHE_FILE.unlink()
+            print("Cached writes successfully resent")
+    except Exception as e:
+        print(f"Failed to retry cached writes: {e}")
+\end{lstlisting}
+I dati salvati nel file locale, se esiste, vengono inviati al server in due modi:
+\begin{enumerate}
+    \item all'avvio dello script;
+    \item periodicamente (ogni sessanta secondi) durante l'esecuzione.
+\end{enumerate}
+\subsection{Autenticazione tramite Auth0}
+Come accennato nei capitoli precedenti, per garantire la sicurezza nella comunicazione tra l'Arduino Nano Matter e il backend,
+Thermonest utilizza Auth0 come servizio di autenticazione e \texttt{sensor-monitor-auth.py} può essere utilizzato solamente dopo aver autenticato il microcontrollore.
+
+Il flusso di autenticazione adottato è il \textit{\textbf{Device Authorization Flow}}\cite{auth0_device_flow} di OAuth 2.0\cite{rfc8628}, adatto a dispositivi come Arduino Nano Matter.
+Il processo per l'autenticazione è il seguente:
+
+\begin{enumerate}
+    \item lo script richiede un \texttt{device\_code} ad Auth0;
+    \item Auth0 restituisce un URL e un codice utente da inserire in un browser per completare la procedura di login manuale;
+    \item lo script attende che l'utente completi l'autenticazione;
+    \item terminata l'autenticazione, lo script può continuare.
+\end{enumerate}
+\FloatBarrier
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{assets/deviceFlow.jpg}
+    \caption{Device Authorization Flow}
+    \label{fig:device_authorization_flow}
+\end{figure}
+\FloatBarrier
+
+\subsection{Comunicazione con il server}
+La comunicazione tra lo script Python e il server avviene tramite WebSocket utilizzando la libreria \texttt{socketio}, che consente una trasmissione
+dei dati in tempo reale in modo efficiente e con una latenza bassa.
+
+Per la connessione, lo script crea un client Socket.IO e definisce le funzioni per gestire gli eventi per la connessione e la disconnessione dal server:
+\begin{lstlisting}[language=Python]
+sio = socketio.Client()
+
+@sio.event
+def connect():
+    print("Connected to backend")
+
+@sio.event
+def disconnect():
+    print("Disconnected from backend")
+\end{lstlisting}
+La connessione avviene tramite la funzione \texttt{connect\_socket()}, che utilizza il token JWT (\texttt{JSON Web Token}) ottenuto da Auth0 per autenticare il dispositivo.
+\begin{lstlisting}[language=Python]
+def connect_socket():
+    token = get_jwt_token()
+    sio.connect(
+        BACKEND_URL,
+        auth={"token": token}
+    )
+\end{lstlisting}
+Quando la connessione è stabilita, lo script invia i dati al server tramite l'evento \texttt{sensor-data} e si assicura che ogni messaggio contenga
+il nome del dispositivo, il timestamp e i valori rilevati:
+\begin{lstlisting}[language=Python]
+sio.emit("sensor-data", {
+    "source": config.DEVICE["name"],
+    "timestamp": timestamp,
+    "data": data
+})\end{lstlisting}
+Infine, per assicurare la chiusura corretta della connessione, lo script utilizza un segnale di interruzione (\texttt{Ctrl+C}) che può essere utilizzato
+dall'utente per disconnettere il client WebSocket e chiudere la porta seriale:
+\begin{lstlisting}[language=Python]
+def signal_handler(signal, frame):
+    shutdown = True
+    sio.disconnect()
+    s_port.close_connection()
+\end{lstlisting}
+L'interruzione gestita in questo modo assicura il rilascio delle risorse di sistema e che la comunicazione con il server venga terminata quando l'utente lo richiede.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{assets/pythonScript.jpg}
+    \caption{Interfaccia dello script.}
+    \label{fig:pythonScript}
+\end{figure}
+
+\section{Backend}
+Il server fa parte del livello backend di Thermonest ed è stato sviluppato utilizzando \textbf{Node.js} e il framework \textbf{Express}. Esso
+può essere eseguito in locale installando Node, oppure su un servizio cloud come Render.
+Il server in questo progetto ha i seguenti compiti principali:
+\begin{itemize}
+    \item \textbf{Esposizione di API REST protetta:} ogni richiesta deve essere accompagnata da un token valido.
+    \item \textbf{Comunicazione protetta in tempo reale:} gestisce la connessione tramite WebSocket con il frontend e lo script Python.
+    \item \textbf{Salvataggio dei dati nel database:} memorizza le misurazioni nel database InfluxDB.
+\end{itemize}
+Il backend è stato progettato seguendo un approccio modulare che permette una separazione delle responsabilità e facilita l'integrazione di nuove funzionalità, favorendo la manutenibilità del codice.
+
+\subsection{Node.js}
+Node.js\cite{nodejs} è un ambiente di runtime\footnote{Ambiente di runtime: software che fornisce servizi per eseguire un programma.} JavaScript open source e
+multipiattaforma che consente agli sviluppatori di creare server, applicazioni web e script.
+Node.js è un sistema asincrono progettato per creare applicazioni di rete scalabili e riesce a gestire molte connessioni contemporaneamente in modo
+più efficiente rispetto a un sistema basato sui thread.
+
+Inoltre, sono disponibili tantissime librerie gratuite per Node che rendono lo sviluppo più veloce e semplice, anche per Thermonest sono state usate
+delle librerie che hanno facilitato la progettazione del server.
+
+L'installazione di queste librerie è stata fatta con npm (\textit{Node Package Manager}), il più grande registro software al mondo che consente
+di installare, aggiornare e rimuovere i pacchetti di Node, garantendo una gestione efficiente delle dipendenze necessarie per il progetto.
+Le dipendenze sono descritte in uno degli elementi principali di npm, il file \texttt{package.json} che consente di costruire l'ambiente di sviluppo
+su sistemi diversi.
+Il comando utilizzato per installare le librerie è \texttt{npm install}, di seguito sono riportate le dipendenze necessarie per il server di Thermonest:
+\begin{verbatim}
+    npm install express socket.io dotenv
+    npm install @influxdata/influxdb-client
+    npm install express-oauth2-jwt-bearer jsonwebtoken jwks-rsa
+\end{verbatim}
+
+\subsection{Deploy del server su Render}
+Render\cite{render} è una piattaforma cloud che consente di fare il deploy e l'hosting di applicazioni web in modo semplice e automatico,
+il servizio è stato utile per rendere Thermonest disponibile come web app nel cloud. Render supporta l'integrazione diretta con una repository Git e questo permette di
+effettuare il deploy automaticamente ogni volta che il codice sorgente viene aggiornato.
+
+Il codice del server di Thermonest è stato caricato su GitHub in una repository che ha consentito il versionamento del codice durante lo sviluppo del progetto
+e poi l'integrazione con Render per il deploy automatico. 
+L'utilizzo di npm ha consentito di distribuire facilmente il server sulla piattaforma cloud Render;
+il file \texttt{package.json} presente nella repository ha indicato al servizio tutte le dipendenze necessarie per l'esecuzione del server,
+semplificando notevolmente il processo di deploy e garantendo l'esecuzione ininterrotta dell'applicazione anche in caso di aggiornamenti.
+
+
+\subsection{Configurazione del server Express}
+\textbf{Express} è un framework per Node.js che semplifica la gestione delle richieste HTTP, il routing e la creazione di middleware ed è utilizzato
+in Thermonest proprio per questo motivo. Il server viene eseguito sulla porta definita dalla variabile d'ambiente \texttt{PORT}, con valore predefinito 8080:
+
+\begin{lstlisting}[language=JavaScript]
+const app = express();
+const port = process.env.PORT || 8080;
+app.set('trust proxy', 1);
+\end{lstlisting}
+L'opzione \texttt{trust proxy} è molto importante quando il server viene eseguito su piattaforme cloud come Render.
+Queste piattaforme usano un \textit{reverse proxy} che gestisce il traffico HTTPS pubblico, mentre il server applicativo rimane in ascolto in HTTP (ad esempio su 
+\texttt{http://localhost:8080}) e, grazie a \texttt{trust proxy}, Express può rilevare correttamente il protocollo originale della richiesta e generare redirect o URL sicuri basati su HTTPS, evitando problemi di sicurezza.
+
+\subsection{Middleware e sicurezza}
+La sicurezza è un aspetto fondamentale per Thermonest, per questo motivo sono stati configurati dei middleware che regolano il comportamento del server e lo proteggono.
+In Node.js, un \textbf{middleware} è una funzione che intercetta le richieste HTTP e permette di eseguire operazioni durante il processo di \texttt{request/response}.
+
+Le principali funzioni di un middleware sono:
+\begin{itemize}
+    \item \textbf{Modificare la richiesta o la risposta:} aggiungere, rimuovere o trasformare dati.
+    \item \textbf{Eseguire logica di controllo:} autenticazione, autorizzazione, logging, rate limiting o validazione dei dati.
+    \item \textbf{Gestire errori:} intercettare errori durante le richieste e inviare risposte adeguate al client.
+    \item \textbf{Terminare la richiesta:} inviare direttamente una risposta al client.
+    \item \textbf{Passare il controllo al middleware successivo:} tramite la funzione \texttt{next()}, permettendo la concatenazione di più middleware.
+\end{itemize}
+Thermonest ha un middleware per limitare l'accesso alle risorse fornite dal server utilizzando il meccanismo \texttt{CORS}\footnote{CORS (Cross-Origin Resource Sharing): meccanismo basato su intestazioni HTTP che consente a un browser di richiedere risorse da un dominio diverso da quello di origine.\cite{cors}}:
+\begin{lstlisting}[language=JavaScript]
+app.use(cors({
+  origin: [
+    'http://localhost:5173',
+    'https://thermonest.vercel.app'
+  ],
+  methods: ['GET', 'POST'],
+}));
+\end{lstlisting}
+Inoltre, è stata definita una \texttt{Content Security Policy} (CSP), un meccanismo di sicurezza implementato tramite l'intestazione HTTP che consente
+di specificare quali risorse un browser è autorizzato a caricare ed eseguire su una pagina web e che riduce il rischio di attacchi \texttt{Cross-Site Scripting} (XSS)\footnote{Cross-Site Scripting (XSS): vulnerabilità web che permette a un malintenzionato di iniettare script dannosi nelle pagine web.}.
+Esempio di CSP non completa:
+\begin{lstlisting}[language=JavaScript]
+app.use((req, res, next) => {
+  res.setHeader(
+    "Content-Security-Policy",
+    "script-src 'self'; object-src 'none'; frame-ancestors 'none';"
+  );
+  next();
+});
+\end{lstlisting}
+Il middleware successivo presente nel server è \texttt{express.json()}, utilizzato per interpretare automaticamente le richieste HTTP in formato JSON.
+JSON (JavaScript Object Notation) è un formato basato su JavaScript utilizzato per archiviare e scambiare dati in modo leggibile, rappresentandoli tramite
+una struttura dei dati basata su coppie chiave-valore.
+
+Infine, per proteggere l'API da utenti non autorizzati, è stato implementato un middleware per l'autenticazione basata su \texttt{JSON Web Token} (JWT) di Auth0.
+Questo middleware valida in modo automatico i token di accesso inviati dal client tramite le richieste HTTP:
+\begin{lstlisting}[language=JavaScript]
+const jwtCheck = auth({
+  audience: process.env.AUTH0_AUDIENCE,
+  issuerBaseURL: process.env.AUTH0_DOMAIN,
+  tokenSigningAlg: 'RS256',
+});
+\end{lstlisting}
+La funzione \texttt{auth()} è una funzione del pacchetto \texttt{express-oauth2-jwt-bearer} e serve a configurare la verifica del token JWT ed è inizializzata specificando dei parametri:
+\begin{itemize}
+    \item \texttt{audience}: identifica l'API per ottenere il token di accesso;
+    \item \texttt{issuerBaseURL}: l'autorità che ha emesso il token, in poche parole il dominio Auth0;
+    \item \texttt{tokenSigningAlg}: l'algoritmo crittografico utilizzato per firmare il JWT e garantire la sua autenticità, in questo caso \texttt{RS256}.
+\end{itemize}
+Quest'ultimo middleware viene utilizzato per proteggere la rotta \texttt{/data}
+\begin{lstlisting}[language=JavaScript]
+app.use('/data', jwtCheck, dataRoutes);
+\end{lstlisting}
+Questa istruzione configura il server per fare in modo che esso:
+\begin{enumerate}
+  \item intercetti tutte le richieste HTTP dirette al percorso \texttt{/data};
+  \item utilizzi il middleware \texttt{jwtCheck} per validare il token JWT:
+  \begin{enumerate}
+    \item se il token è valido, la richiesta viene accettata;
+    \item se il token non è valido per qualsiasi motivo, viene restituito un errore.
+  \end{enumerate}  
+\end{enumerate}
+
+\subsection{API}
+Esistono due modi comuni per progettare API
+(\textit{Application Programming Interface})\footnote{API: insieme di protocolli che permettono alle applicazioni di scambiare dati tra loro.}
+che consentono lo scambio di dati:
+\begin{itemize}
+    \item REST (\textit{Representational State Transfer});
+    \item SOAP (\textit{Simple Object Access Protocol}).
+\end{itemize}
+REST non è un protocollo, ma un insieme di linee guida che consentono al client di richiedere e ricevere dati tramite HTTP in formato JSON,
+un'API è detta RESTful quando rispetta le seguenti regole:
+\begin{itemize}
+    \item \textbf{Client-server:} l'architettura è costituita da client e server che comunicano tramite richieste HTTP.
+    \item \textbf{Stateless:} ogni richiesta è indipendente.
+    \item \textbf{Caching:} alcune risposte possono essere salvate per avere più efficienza.
+    \item \textbf{Interfaccia uniforme:} le risorse hanno identificatori chiari, forniscono tutte le informazioni necessarie per essere manipolate.
+    \item \textbf{Stratificazione:} possono essere presenti più livelli di server invisibili al client.
+    \item \textbf{Codice on-demand (facoltativa):} il server può inviare codice che viene eseguito a lato client.
+\end{itemize}
+SOAP è un protocollo basato su XML (\textit{eXtensible Markup Language})\footnote{XML: un metalinguaggio che consente di descrivere e strutturare dati in un formato leggibile.}
+per la comunicazione tra applicazioni. Il fatto che SOAP sia un protocollo lo rende più complesso e pesante rispetto a REST, in poche parole, le
+principali differenze tra REST e SOAP sono:
+\begin{itemize}
+    \item \textbf{Formato dei dati:} REST utilizza JSON, mentre SOAP utilizza XML.
+    \item \textbf{Stato delle richieste:} REST è \textit{stateless}\footnote{Stateless: le richieste non mantengono informazioni tra di loro.}, SOAP può essere \textit{stateful}\footnote{Stateful: le richieste possono dipendere da quelle precedenti.}.
+    \item \textbf{Complessità:} REST è più semplice, SOAP è più complesso.
+    \item \textbf{Sicurezza e transazioni:} SOAP offre standard per la sicurezza, REST si affida a meccanismi esterni.
+    \item \textbf{Scalabilità:} REST è più adatto per IoT e applicazioni web moderne.
+\end{itemize}
+In conclusione, REST e SOAP sono molto diversi tra di loro: REST fornisce solo delle linee guida, mentre SOAP è un protocollo vero e proprio. La scelta
+tra i due dipende dai requisiti specifici del progetto, nel caso di Thermonest la scelta è stata ovvia: REST è più leggero, scalabile e
+consente l'utilizzo di file JSON che sono ottimi per una comunicazione semplice tra backend e frontend.
+In questo momento l'API è usata solamente per la lettura dei dati storici dalla base di dati su richiesta del client mediante la dashboard.
+
+\subsection{Implementazione API REST}
+Tramite il \texttt{Router} di Express, il server mette a disposizione una rotta con il percorso \texttt{/data} che se aggiunta all'URL del server permette
+di ottenere i dati storici salvati nel database.
+
+\subsubsection{Rotte e controller}
+
+Il file \texttt{dataRoutes.js} definisce le rotte:
+
+\begin{lstlisting}[language=JavaScript]
+const router = express.Router();
+
+// GET: Fetch historical sensor data
+router.get('/', readData);
+\end{lstlisting}
+Nel progetto è stata creata una rotta \texttt{GET} che chiama la funzione \texttt{readData} definita nel controller, il quale
+contiene la logica per interagire con il database tramite \texttt{getHistoricalData()}.
+
+\begin{lstlisting}[language=JavaScript]
+// dataController.js
+import { getHistoricalData } from "../utils/influxQueries.js";
+
+export const readData = async (req, res) => {
+  const { from } = req.query;
+
+  try {
+    const data = await getHistoricalData(from);
+    res.json(data);
+  } catch (err) {
+    if (err.message.includes('Invalid "from"')) {
+      return res.status(400).json({ error: err.message });
+    }
+
+    console.error('Unexpected Error:', err);
+    res.status(err.status || 500).json({
+      error: 'server_error',
+      message: err.message || 'Something broke!',
+    });
+  }
+};
+\end{lstlisting}
+Sostanzialmente, quando un client invia una richiesta:
+\begin{itemize}
+    \item il server legge i parametri della query (ad esempio \texttt{from=-24h} per ottenere le ultime 24 ore di dati);
+    \item il controller chiama la funzione \texttt{getHistoricalData()} del file \texttt{influxQueries.js} per interrogare InfluxDB;
+    \item i dati ottenuti dalla base di dati sono scritti in formato JSON e sono inviati al client;
+\end{itemize}
+
+\subsection{Comunicazione WebSocket}
+Come accennato in precedenza, Thermonest utilizza WebSocket per la comunicazione in tempo reale tra l'Arduino Nano Matter, i suoi sensori,
+il server e il frontend.
+
+Il protocollo WebSocket\cite{rfc6455} permette a un server e un client
+di comunicare tramite una connessione \textit{full-duplex}\footnote{Full-duplex: comunicazione in entrambe le direzioni.}, utile perché HTTP non è
+adatto per situazioni che richiedono una trasmissione in tempo reale e per un lungo periodo di tempo.
+
+La connessione tramite WebSocket viene stabilita tramite un \textit{handshake}\footnote{Handshake: fase preliminare per stabilire la connessione tra due dispositivi.}
+utilizzando HTTP per indicare la richiesta di \textit{upgrade} del protocollo da HTTP a WebSocket. Un esempio di richiesta è il seguente:
+\begin{verbatim}
+GET /chat HTTP/1.1
+Host: server.example.com
+Upgrade: websocket
+Connection: Upgrade
+Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==
+Origin: http://example.com
+Sec-WebSocket-Protocol: chat, superchat
+Sec-WebSocket-Version: 13
+\end{verbatim}
+Per il server di Thermonest è stata necessaria la libreria \textit{Socket.IO}, una libreria che consente di avere una comunicazione bidirezionale a bassa latenza
+e che reagisce in tempo reale a specifici eventi o cambiamenti di stato.
+
+\subsubsection{Autenticazione della connessione}
+Il primo passo per la comunicazione in tempo reale tramite WebSocket è l'autenticazione, il server deve verificare l'identità dell'utente che sta cercando
+di connettersi tramite un token JWT rilasciato da Auth0. L'autenticazione viene effettuata seguendo alcuni passaggi:
+\begin{itemize}
+    \item il client invia il token;
+    \item il server verifica il token utilizzando la funzione \texttt{verifySocketToken()};
+    \item l'integrità del token viene verificata tramite JWKS (\textit{JSON Web Key Set})\footnote{JWKS: insieme di chiavi pubbliche in formato JSON utilizzato per verificare la firma dei JWT.};
+    \item se il token è valido, le informazioni dell'utente vengono associate alla connessione;
+    \item se il token non è valido, la connessione viene rifiutata.
+\end{itemize}
+\begin{lstlisting}[language=JavaScript]
+export async function verifySocketToken(token) {
+  return new Promise((resolve, reject) => {
+    jwt.verify(
+      token,
+      getKey,
+      {
+        audience: process.env.AUTH0_AUDIENCE,
+        issuer: process.env.AUTH0_DOMAIN,
+        algorithms: ['RS256'],
+      },
+      (err, decoded) => {
+        if (err) return reject(err);
+        resolve(decoded);
+      }
+    );
+  });
+}
+\end{lstlisting}
+
+\subsubsection{Ricezione dei dati dai sensori}
+Il server si occupa della gestione dei dati ambientali ricevuti dai sensori tramite un evento chiamato \texttt{sensor-data}, stesso nome usato nello
+script Python \texttt{sensor-monitor-auth.py}. Quando si verifica questo evento, il server estrae i tre campi necessari per identificare
+una lettura: sorgente, timestamp e valore misurato, i quali sono poi salvati nel database InfluxDB tramite la funzione \texttt{writeSensorData()}.
+\begin{lstlisting}[language=JavaScript]
+  io.on('connection', (socket) => {
+    console.log(`Authenticated socket connected: ${socket.user.sub}`);
+
+    socket.on('sensor-data', async (payload) => {
+      const { source, timestamp, data } = payload;
+
+      try {
+        await writeSensorData(source, timestamp, data);
+        console.log('Sensor data written to InfluxDB');
+      } catch (err) {
+        console.error('Failed to write sensor data:', err);      
+      }
+    });
+\end{lstlisting}
+
+\subsubsection{Invio dei valori in tempo reale}
+Oltre a comunicare con lo script Python tramite WebSocket, il server utilizza questo protocollo per la comunicazione in tempo reale con la dashboard e
+inviare in modo automatico gli aggiornamenti riguardanti i valori letti dall'Arduino. Questo viene fatto tramite un evento dal nome \texttt{sensor-update}.
+
+\subsubsection{Gestione della disconnessione}
+La disconnessione di ogni client collegato tramite WebSocket è gestita per avere un utilizzo efficiente delle risorse, quando un utente si disconnette:
+\begin{itemize}
+    \item il server interrompe l'invio automatico;
+    \item le risorse associate alla connessione vengono liberate;
+    \item l'evento viene visualizzato nella console del server.
+\end{itemize}
+
+\section{InfluxDB}
+InfluxDB è un database time series (TSDB), sviluppato da InfluxData, ottimizzato per la gestione di dati provenienti da sensori per Internet of Things e l'analisi in tempo reale.
+
+Nel progetto Thermonest, questo database è stato utilizzato per memorizzare i valori rilevati dai sensori di temperatura, umidità, pressione e qualità dell'aria.
+Ogni misura è associata a un orario preciso e al nome del dispositivo utilizzato per la rilevazione.
+
+InfluxDB è stata la scelta per il progetto per i seguenti motivi:
+\begin{itemize}
+    \item ottimizzato per dati temporali;
+    \item buone prestazioni, operazioni di lettura e scrittura molto rapide;
+    \item semplicità di integrazione, sono presenti client ufficiali per Python e Node.js che rendono l'integrazione immediata.
+\end{itemize}
+I dati inviati dallo script Python sono stati memorizzati in un \textit{bucket} chiamato Thermonest, nel quale i valori sono organizzati per dispositivo e tipo.
+
+\subsubsection{Struttura dei dati}
+I dati in InfluxDB sono strutturati nel seguente modo:
+\begin{itemize}
+    \item \textbf{Bucket}: contenitore in cui vengono archiviati i dati, ha una \textit{retention policy}\footnote{Retention policy: periodo durante il quale ciascun punto dati viene conservato.};
+    \item \textbf{Measurement}: categoria dei dati salvati, ad esempio \texttt{environment};
+    \item \textbf{Tag}: metadati utilizzati per identificare i dati, come \texttt{source};
+    \item \textbf{Field}: contiene i valori effettivi misurati;
+    \item \textbf{Timestamp}: il momento preciso, in UTC, in cui la misurazione è stata effettuata.
+\end{itemize}
+
+\subsubsection{Lettura e scrittura dei dati}
+La lettura dei valori dal database avviene tramite la funzione \texttt{getHistoricalData(from)}, usata per ottenere lo storico delle misurazioni a partire
+da un intervallo temporale specificato. La funzione esegue una query Flux\footnote{Flux: linguaggio utilizzato per interrogare e manipolare i dati in InfluxDB.}
+usata per interrogare il bucket Thermonest seguendo una struttura precisa:
+\begin{enumerate}
+    \item \textbf{Selezione del bucket e intervallo temporale:} 
+    \begin{lstlisting}[language=JavaScript]
+    from(bucket: "Thermonest")
+      |> range(start: ${from})\end{lstlisting}
+    \texttt{Range} permette di limitare i dati in un intervallo specificato dal parametro \texttt{from}, Thermonest definisce un intervallo consentito
+    per questo parametro in modo da bloccare query non autorizzate:
+    \begin{lstlisting}[language=JavaScript]
+const allowedRanges = ['-1h', '-6h', '-12h', '-24h', '-168h', '-336h', '-720h'];\end{lstlisting}
+    
+    \item \textbf{Filtraggio delle misurazioni e dei campi:} 
+    \begin{lstlisting}[language=JavaScript]
+      |> filter(fn: (r) => r["_measurement"] == "temperature" or ...)
+      |> filter(fn: (r) => r["_field"] == "value")
+      |> filter(fn: (r) => r["source"] == "Arduino Nano Matter")\end{lstlisting}
+
+    \item \textbf{Selezione delle colonne e ordinamento:}
+    \begin{lstlisting}[language=JavaScript]
+      |> keep(columns: ["_time", "temperature", "humidity", "pressure", "air_quality"])
+      |> sort(columns: ["_time"])\end{lstlisting}
+    Si mantengono solo le colonne necessarie e si ordinano le misurazioni in ordine cronologico.
+    \item \textbf{Filtraggio dei dati nulli e formattazione JSON:}
+    InfluxDB restituisce i dati riga per riga. Il codice elimina i valori nulli e genera un array di oggetti JSON:
+    \begin{lstlisting}[language=JavaScript]
+[
+    { 
+        time: "2026-02-20T12:00:00Z",
+        temperature: 22.5, 
+        humidity: 55, 
+        pressure: 1000, 
+        air_quality: 30 
+    },
+    ...
+]\end{lstlisting}
+\end{enumerate}
+La scrittura, invece, viene effettuata tramite la funzione \texttt{writeSensorData(source, timestamp, data)} che ha come input l'origine delle
+misurazioni (\texttt{source}), il \texttt{timestamp} e un oggetto \texttt{data} contenente i valori letti dai sensori.
+
+\begin{flushleft}
+Per ogni misura ricevuta dall'Arduino Nano Matter viene creato un punto (\textit{Point}) che rappresenta una singola misurazione:
+\end{flushleft}
+\begin{lstlisting}[language=JavaScript]
+const point = new Point(key)
+    .tag('source', source)
+    .floatField('value', value)
+    .timestamp(new Date(timestamp));\end{lstlisting}
+
+\begin{itemize}
+    \item il \textbf{tag} \textit{source} identifica il dispositivo che ha inviato i dati;
+    \item il \textbf{campo} \textit{value} contiene il valore numerico della misura;
+    \item il \textbf{timestamp} indica il momento esatto della rilevazione.
+\end{itemize}
+
+Grazie a InfluxDB, il sistema Thermonest è capace di gestire in modo efficiente grandi quantità di dati temporali,
+garantendo prestazioni elevate per la lettura e la scrittura delle misurazioni ambientali nel database per avere uno storico con una
+\textit{retention policy} di trenta giorni.
+\section{Frontend}
+Si parla di frontend quando ci si riferisce alla parte di un'applicazione o servizio che interagisce con l'utente mediante un'interfaccia grafica.
+È la parte di Thermonest che si occupa della presentazione dei dati rilevati dai sensori ambientali, consente all'utente di consultare le misurazioni
+in tempo reale e di vedere lo storico delle rilevazioni nell'arco di trenta giorni.
+
+\subsection{React}
+React\cite{react} è una libreria JavaScript open source, mantenuta da Meta, per la creazione di interfacce utente utilizzando parti individuali chiamate componenti.
+Le componenti React sono funzioni JavaScript che ricevono dati e ritornano l'interfaccia grafica per la loro visualizzazione;
+la sintassi utilizzata per la codifica si chiama JSX (JavaScript XML).
+
+React ha consentito di sviluppare una \textit{Single Page Application}, un sito web o applicazione web che opera solamente tramite una singola pagina web
+per offrire all'utente un'esperienza simile alle applicazioni native. Nelle SPA il caricamento della pagina avviene solo una volta e le azioni
+eseguite dall'utente non comportano il caricamento di pagine intere ma solamente delle risorse richieste per aggiornare dinamicamente ciò con cui
+l'utente ha interagito.
+
+\subsection{Configurazione ambiente di sviluppo}
+Prima di procedere con la codifica del frontend, è stato necessario configurare l'ambiente di sviluppo e, come visto in precedenza per il backend,
+npm si è rivelato utile anche nel caso della parte lato client. Npm ha consentito di installare le librerie necessarie e Vite.
+Vite\cite{vite}, parola francese per "veloce", è un \textit{build tool} che mira a fornire un'esperienza di sviluppo più rapida per le applicazioni
+web. Ha due parti principali:
+\begin{itemize}
+    \item \textbf{Server di sviluppo}, che fornisce miglioramenti rispetto ai moduli ES\footnote{ES Modules (ESM): standard ufficiale JavaScript per l'organizzazione del codice in file separati.} nativi.
+    \item \textbf{Comando di build}, che configura in modo automatico Rollup\footnote{Rollup: un \textit{module bundler} che compila piccoli pezzi di codice in librerie o applicazioni.}.
+\end{itemize}
+L'inizializzazione del progetto è avvenuta tramite il comando:
+\begin{verbatim}
+    npm create vite@latest thermonest-frontend
+\end{verbatim}
+Successivamente sono state installate le dipendenze necessarie per il funzionamento corretto:
+\begin{verbatim}
+    npm install @mui/material @emotion/react @emotion/styled
+    npm install @mui/icons-material @mui/x-charts
+    npm install react-router-dom
+    npm install @auth0/auth0-react
+    npm install socket.io-client
+\end{verbatim}
+
+\subsubsection{MUI Core}
+MUI Core\cite{mui} è una libreria di componenti React che implementano il \textit{Material Design}\footnote{Material Design: sistema di design open source creato da Google.}
+per un'interfaccia utente intuitiva e moderna.
+Questa libreria fornisce tantissime componenti pronte all'uso che velocizzano lo sviluppo dell'interfaccia grafica,
+offrendo la possibilità di personalizzare temi, colori e font.
+
+\subsection{Struttura dell'applicazione}
+Il frontend è organizzato come una classica applicazione web React basata su componenti, ogni componente ha una sua responsabilità e più componenti
+possono essere aggiunte in futuro senza cambiare la logica dell'applicazione.
+
+La struttura è la seguente:
+\begin{itemize}
+    \item \textbf{assets}: cartella che contiene risorse statiche come immagini e icone.    
+    \item \textbf{components}: include componenti riutilizzabili dell'interfaccia grafica:
+        \begin{itemize}
+            \item \texttt{SensorCard};
+            \item \texttt{AirQualityCard};
+            \item \texttt{Sidebar};
+        \end{itemize}
+    \item \textbf{pages}: contiene i componenti che rappresentano le diverse viste dell'applicazione, tra cui:
+    \begin{itemize}
+        \item \texttt{Dashboard}: visualizzazione dei dati in tempo reale;
+        \item \texttt{HistoricalData}: consultazione dello storico delle rilevazioni;
+        \item \texttt{Analytics}: analisi grafica avanzata dei dati;
+        \item \texttt{Profile}: gestione delle informazioni dell'utente autenticato;
+    \end{itemize}
+    \item \textbf{hooks}: include un hook personalizzato, \texttt{UseSocket}, utilizzato per gestire WebSocket.
+    \item \textbf{utils}: contiene funzioni di supporto.
+\end{itemize}
+
+\subsection{Componenti in dettaglio}
+La visualizzazione dei dati è organizzata da componenti React modulari, ogni componente ha una responsabilità specifica e nuove componenti possono
+essere aggiunte senza sapere il funzionamento delle altre. Lo sviluppo in questo modo migliora la riusabilità del codice e rende facile la modifica
+dell'interfaccia utente.
+
+\subsubsection{SensorCard}
+\texttt{SensorCard} è utilizzata per mostrare i valori dei sensori di temperatura, umidità e pressione.
+La struttura della componente è molto semplice, utilizza le componenti \texttt{Card} e \texttt{Typography}
+offerte da MUI e \texttt{React.memo}.
+
+\begin{lstlisting}[language=JavaScript]
+const SensorCard = React.memo(({ label, value, unit }) => {
+  return (
+    <Card variant="outlined">
+      <CardContent sx={{ textAlign: "center" }}>
+        <Typography variant="h6">
+          {label}
+        </Typography>
+        <Typography variant="h4">
+          {value} {unit}
+        </Typography>
+      </CardContent>
+    </Card>
+  );
+});
+\end{lstlisting}
+\texttt{React.memo} ottimizza le prestazioni delle applicazioni saltando il rendering di una determinata componente se le sue proprietà
+non sono cambiate.
+
+\texttt{SensorCard} permette, inoltre, di aggiungere facilmente nuovi sensori in futuro, basta passare nuovi dati come \texttt{props}
+e la \textit{card} si occuperà automaticamente di mostrare le informazioni in modo coerente con lo stile dell'interfaccia.
+Esempio:
+\begin{lstlisting}[language=JavaScript]
+<SensorCard label="Temperature" value={data.temperature} unit="C" />
+<SensorCard label="Humidity" value={data.humidity} unit="%" />
+<SensorCard label="Pressure" value={data.pressure} unit="hPa" />
+\end{lstlisting}
+
+\subsubsection{AirQualityCard}
+
+\texttt{AirQualityCard} si dedica esclusivamente alla visualizzazione della qualità dell'aria.
+La componente è stata codificata con l'aiuto della libreria \texttt{@mui/x-charts} che offre una componente chiamata \texttt{Gauge}, utile
+per rappresentare valori che richiedono la comprensione immediata del loro stato rispetto a dei valori di riferimento,
+come l'indice di qualità dell'aria. \texttt{Gauge} ha consentito di rappresentare gli intervalli numerici associandoli a dei colori e descrizioni,
+ad esempio:
+\begin{itemize}
+    \item \textbf{0 -- 399}: \textit{GOOD} (\colorbox{green!60}{\phantom{|}})
+    \item \textbf{400 -- 799}: \textit{FAIR} (\colorbox{green!40}{\phantom{|}})
+    \item \textbf{800 -- 1199}: \textit{MODERATE} (\colorbox{yellow!70}{\phantom{|}})
+    \item \textbf{1200 -- 1999}: \textit{POOR} (\colorbox{orange!70}{\phantom{|}})
+    \item \textbf{2000 -- 2999}: \textit{VERY POOR} (\colorbox{Red}{\phantom{|}})
+    \item \textbf{$\geq$ 3000}: \textit{EXTREMELY POOR} (\colorbox{BrickRed}{\phantom{|}})
+\end{itemize}
+
+\subsubsection{Sidebar}
+\texttt{Sidebar} è un menu laterale che gestisce la navigazione dell'applicazione ed è implementata tramite \texttt{Drawer} di MUI e contiene
+l'elenco delle pagine disponibili: Dashboard, Analytics, Historical Data e Profile.
+
+L'applicazione utilizza il pacchetto npm \texttt{react-router-dom} che è stato d'aiuto per la progettazione di una \textit{Single Page Application}, ad esempio quando un utente clicca
+\textit{Analytics}, il percorso viene cambiato in \texttt{https://thermonest.vercel.app/analytics}, il router capisce la variazione dell'URL e aggiorna
+quello che viene renderizzato nell'interfaccia senza ricaricare la pagina.
+\begin{lstlisting}[language=JavaScript]
+<Router>
+  <Drawer />
+  <Routes>
+    <Route path="/" element={<Dashboard data={data} />} />
+    <Route path="/dashboard" element={<Dashboard data={data} />} />
+    <Route path="/historical-data" element={<HistoricalData />} />
+    <Route path="/analytics" element={<Analytics />} />
+    <Route path="/profile" element={<Profile />} />
+  </Routes>
+</Router>
+\end{lstlisting}
+
+\subsection{Dashboard}
+La dashboard (Figura \ref{fig:mockup}) è la pagina principale del frontend di Thermonest ed è la prima che l'utente vede dopo aver effettuato il login ed essersi autenticato.
+Questa pagina consente di vedere in tempo reale i dati rilevati dai sensori e consente all'utente di attivare o disattivare le card dei sensori
+visualizzate, dando così un senso di personalizzazione e la possibilità di organizzare la dashboard a piacimento. La configurazione viene salvata
+nel \textit{localStorage} del browser, così da mantenere le preferenze tra una sessione e l'altra.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.25]{assets/mockup.jpg}
+    \caption{Dashboard Thermonest su dispositivi diversi.}
+    \label{fig:mockup}
+\end{figure}
+\FloatBarrier
+
+La gestione dello stato per controllare quali sensori visualizzare nella dashboard
+avviene tramite gli hook\footnote{Hook: funzioni che permettono di usare React senza classi.} \texttt{useState} e \texttt{useEffect}:
+\begin{lstlisting}[language=JavaScript]
+const [visibleSensors, setVisibleSensors] = useState(() => {
+  const saved = localStorage.getItem("visibleSensors");
+  return saved 
+    ? JSON.parse(saved) 
+    : ["temperature", "humidity", "pressure", "air_quality"];
+});
+
+useEffect(() => {
+  localStorage.setItem("visibleSensors", JSON.stringify(visibleSensors));
+}, [visibleSensors]);
+\end{lstlisting}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{assets/sensorManager.jpg}
+    \caption{Menu per la gestione dei sensori.}
+    \label{fig:sensorManager}
+\end{figure}
+\FloatBarrier
+
+\subsection{Autenticazione}
+L'accesso al frontend di Thermonest è protetto dal sistema di autenticazione fornito da Auth0 con il pacchetto \texttt{@auth0/auth0-react} che
+ha reso l'implementazione del servizio molto più semplice rispetto alla creazione di un sistema di autenticazione personalizzato.
+Una volta specificate le variabili d'ambiente, è stato utilizzato l'hook \texttt{useAuth0} per la sua implementazione.
+\begin{lstlisting}[language=JavaScript]
+const { isAuthenticated,
+        isLoading, 
+        getAccessTokenSilently, 
+        loginWithRedirect } = useAuth0();
+\end{lstlisting}
+Quando un utente visita l'URL \texttt{https://thermonest.vercel.app}, l'applicazione web controlla se è autenticato e lo reindirizza in modo automatico
+alla pagina di login in caso contrario:
+\begin{lstlisting}[language=JavaScript]
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      loginWithRedirect();
+    }
+  }, [isLoading, isAuthenticated, loginWithRedirect]);
+\end{lstlisting}
+Completata l'autenticazione, Auth0 fornisce un \textit{JSON Web Token} tramite \texttt{getAccessTokenSilently()}, utilizzato per comunicare con il server tramite WebSocket e accedere
+alle sue API.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{assets/auth.jpg}
+    \caption{Pagina per il login.}
+    \label{fig:auth}
+\end{figure}
+\FloatBarrier
+
+\subsection{Comunicazione con il backend}
+Il frontend di Thermonest per visualizzare i dati deve comunicare con il server per ottenerli e ha due modi per farlo: API REST e WebSocket.
+
+Il funzionamento è lo stesso visto in precedenza nella sezione \textit{Backend}, l'API REST è utilizzata per ottenere i dati storici
+relativi a un determinato arco temporale attraverso diverse richieste HTTP di tipo \texttt{GET}.
+Un esempio di richiesta GET in Thermonest per ottenere i dati storici è la seguente:
+\begin{verbatim}
+    https://thermonest-server.onrender.com/data?from=-24h
+\end{verbatim}
+Il server quando riceve la richiesta, interroga il database InfluxDB e restituisce i dati al frontend che a sua volta aggiorna l'interfaccia utente
+con i valori corretti.
+
+La comunicazione in tempo reale per i dati visualizzati nella dashboard avviene tramite WebSocket, come visto in precedenza il server definisce
+eventi specifici per i quali il frontend si mette in ascolto. Quando il backend emette l'evento \texttt{sensor-update}, il client lo vede e aggiorna
+lo stato dell'applicazione con i valori appena ricevuti in tempo reale.
+
+\subsection{Analytics}
+\texttt{Analytics} è la pagina in cui sono presenti grafici dei dati raccolti dai sensori ambientali, l'utente può:
+\begin{itemize}
+    \item selezionare l'intervallo temporale dei dati da analizzare;
+    \item scegliere quale sensore visualizzare;
+    \item impostare la dimensione del bucket per raggruppare i dati.
+\end{itemize}
+I dati aggregati sono mostrati a video tramite grafici a linee con la componente \texttt{LineChart} di MUI X Charts per l'osservazione
+di trend e anomalie, se esistono.
+
+Le figure \ref{fig:analytics1} e \ref{fig:analytics2} mostrano il funzionamento della dimensione
+del bucket e l'interfaccia della pagina \texttt{Analytics}.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.25]{assets/analytics1.jpg}
+    \caption{Grafico della temperatura nella pagina Analytics con un bucket di dieci minuti.}
+    \label{fig:analytics1}
+\end{figure}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.25]{assets/analytics2.jpg}
+    \caption{Grafico della temperatura nella pagina Analytics con un bucket di un minuto.}
+    \label{fig:analytics2}
+\end{figure}
+\FloatBarrier
+
+\subsection{Historical Data}
+\texttt{Historical Data} è la pagina dedicata allo storico delle rilevazioni, l'utente può usare un menu a tendina per scegliere l'intervallo
+temporale delle letture e raggruppare i dati per giorno o per ora.
+
+I dati raccolti in questa pagina sono ottenuti tramite API REST e sono, inoltre, filtrati e aggregati in una struttura che permette di vedere
+i valori minimi, massimi e medi per ciascun sensore.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{assets/historicalData.jpg}
+    \caption{Pagina per lo storico.}
+    \label{fig:historicalData}
+\end{figure}
+\FloatBarrier
+
+\begin{wrapfigure}{r}{0.25\textwidth}
+    \centering
+    \includegraphics[width=0.25\textwidth]{assets/home.jpg}
+    \caption{App Casa.}
+    \label{fig:home}
+\end{wrapfigure}
+
+\subsection{Profile}
+\texttt{Profile} è la pagina che mostra le informazioni dell'utente autenticato. Viene utilizzata l'integrazione con Auth0 per recuperare
+i dati dell'utente corrente, in particolare: avatar dell'utente ed e-mail. Per il momento questa pagina è molto semplice, ma nelle versioni
+future di Thermonest sarà possibile integrare un modo per consentire all'utente di gestire il proprio account direttamente da Thermonest e non
+dalla dashboard di Auth0.
+
+\subsection{App Casa}
+L'app Casa\cite{appleHome} è un'applicazione sviluppata da Apple per controllare gli accessori smart presenti nella casa utilizzando dispositivi
+Apple in modo sicuro.
+
+Thermonest offre l'integrazione con Matter, testata con l'app Casa di Apple, 
+come alternativa alla dashboard presente all'URL \texttt{https://thermonest.vercel.app/}. La figura \ref{fig:home} mostra l'interfaccia
+dell'app Casa e i dati rilevati dai sensori ambientali di temperatura, umidità e qualità dell'aria.
+
+\chapter{Sicurezza}
+La sicurezza informatica rappresenta un aspetto fondamentale della progettazione e sviluppo di Thermonest, il sistema gestisce dati ambientali
+rilevati da dispositivi IoT e dispone di una piattaforma per l'accesso remoto per monitorarli. L'assenza delle misure di sicurezza implementate,
+menzionate anche nel capitolo precedente, potrebbe esporre il sistema a dei rischi, tra cui l'accesso alle API e WebSocket da parte di soggetti non autorizzati
+e vulnerabilità delle applicazioni web, come attacchi \textit{Cross-Site Scripting}.
+
+In questo capitolo vengono trattate tematiche riguardanti le principali misure implementate per rendere sicuro il sistema e quali attacchi
+o problematiche cercano di evitare.
+
+\section{Man in the middle}
+\textit{Man in the middle} è un attacco in cui un attaccante si inserisce tra la comunicazione tra due entità, agendo come intermediario senza
+che le parti effettivamente coinvolte se ne accorgano. Questo tipo di attacco comporta la compromissione della confidenzialità, dell'integrità
+e dell'autenticità del messaggio.
+
+Gli attacchi man in the middle più comuni sono:
+\begin{enumerate}
+    \item \textbf{DNS spoofing}: DNS cambiato dall'attaccante che reindirizza verso siti falsi;
+    \item \textbf{HTTPS stripping}: connessione forzata da HTTPS a HTTP;
+    \item \textbf{Session hijacking}: l'attaccante utilizza la sessione di un utente autenticato;
+    \item \textbf{Wi-Fi eavesdropping}: utilizzo di reti Wi-Fi pubbliche per spiare il traffico;
+    \item \textbf{ARP poisoning}: altera la tabella ARP di un host;
+\end{enumerate}
+Nel progetto Thermonest, la possibilità di un attacco \textit{man in the middle} è stata mitigata con protocolli di comunicazione
+cifrati (HTTPS e WebSocket Secure) e l'autenticazione basata su token firmati crittograficamente.
+
+\section{HTTP e HTTPS}
+\textit{HyperText Transfer Protocol} (HTTP) è un protocollo applicativo che definisce il modello \textit{request/response} tra un client e server
+ed è fondamentale per la comunicazione nel \textit{World Wide Web}.
+HTTP ha diversi metodi che servono per indicare l'azione che il client vuole eseguire, i metodi principali si dividono in idempotenti e non idempotenti:
+\begin{itemize}
+    \item \textbf{Idempotenti}: più richieste uguali producono lo stesso risultato sul server. I metodi idempotenti sono:
+    \begin{itemize}
+        \item \textbf{GET}: richiede una specifica risorsa al server. Non permette di cancellare o modificare dati sul server.
+        \item \textbf{HEAD}: simile a GET, ma restituisce solo le intestazioni e non la risorsa.
+        \item \textbf{PUT}: aggiorna una risorsa esistente o la crea se non esiste.      
+        \item \textbf{DELETE}: cancella una risorsa.
+        \item \textbf{OPTIONS}: richiede le opzioni di comunicazione consentite dal server.
+        \item \textbf{TRACE}: usato per effettuare test sul percorso verso la destinazione.
+    \end{itemize}
+    \item \textbf{Non idempotenti}: più richieste uguali possono produrre risultati diversi sul server. Tra i metodi non idempotenti troviamo:
+    \begin{itemize}
+        \item \textbf{POST}: crea una nuova risorsa o elabora dati.
+        \item \textbf{PATCH}: modifica parzialmente una risorsa. 
+        \item \textbf{CONNECT}: richiede a un proxy di stabilire un tunnel HTTP verso il server di destinazione.
+    \end{itemize}
+\end{itemize}
+HTTP trasmette i dati in chiaro e un attaccante potrebbe intercettarli tramite \textit{packet sniffing} e leggere il loro contenuto.
+Per questo motivo, Thermonest utilizza HTTPS.
+
+HTTPS (\textit{HTTP Secure}) è la versione sicura di HTTP e permette la trasmissione crittografata per opera del protocollo TLS (\textit{Transport Layer Security}), garantendo:
+\begin{itemize}
+    \item \textbf{Confidenzialità}: le informazioni scambiate tra client e server sono cifrate.    
+    \item \textbf{Integrità dei dati}: i messaggi trasmessi non possono essere alterati senza che il destinatario se ne accorga.    
+    \item \textbf{Autenticazione del server}: il client verifica l'identità del server tramite certificati digitali rilasciati da autorità di certificazione.
+\end{itemize}
+
+\section{WebSocket Secure}
+\textit{WebSocket Secure} (\texttt{WSS}) è la versione cifrata del protocollo WebSocket tramite TLS e quindi garantisce: confidenzialità,
+integrità e autenticazione.
+
+La connessione \texttt{WSS} di Thermonest viene stabilita tramite l'URL:
+\begin{verbatim}
+wss://thermonest-server.onrender.com/ws/thermonest/?EIO=4&transport=websocket
+\end{verbatim}
+Quindi il client comunica con il server in tempo reale utilizzando:
+\begin{itemize}
+    \item \textbf{WSS}: WebSocket Secure;
+    \item \textbf{ws/thermonest}: endpoint del server;
+    \item \textbf{EIO=4}: versione del protocollo Engine.IO\footnote{Engine.IO: basato su WebSocket, Engine.IO consente comunicazioni full-duplex e a basso overhead tra un client e un server.
+    Socket.IO si basa su Engine.IO.};
+    \item \textbf{transport=websocket}: il trasporto scelto è WebSocket (Socket.IO offre anche HTTP polling).
+\end{itemize}
+
+\section{Wireshark}
+Wireshark è un software per l'analisi di rete e debugging, è gratuito e open source ed è stato utilizzato, nel contesto del progetto, per analizzare i pacchetti inviati
+dallo script \texttt{sensor-monitor-auth.py} di Thermonest.
+
+Dall'analisi è stato notato che i dati sono incapsulati nel protocollo TLS 1.2, si capisce dalla seguente intestazione presente nei bytes del pacchetto:
+\begin{verbatim}
+    17 03 03
+\end{verbatim}
+dove:
+\begin{itemize}
+\item 17 identifica \textit{Application Data};
+\item 03 03 è TLS 1.2.
+\end{itemize}
+Il contenuto del pacchetto è completamente cifrato e non è leggibile in chiaro, di seguito è riportata la schermata di WireShark che lo evidenzia:
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{assets/wireshark.jpg}
+    \caption{Finestra di Wireshark.}
+    \label{fig:wireshark}
+\end{figure}
+\FloatBarrier
+\noindent
+I token JWT inviati insieme ai vari messaggi tra l'Arduino Nano Matter, il server e il frontend sono anch'essi cifrati e trasmessi
+esclusivamente su connessioni HTTPS e WSS, questo garantisce che un attaccante non possa leggerli.
+\pagebreak
+
+\section{Analisi della sicurezza del frontend}
+Il frontend è stato sottoposto a diversi test per valutare la sua sicurezza e risolvere le problematiche che si sono verificate durante lo sviluppo
+di soluzioni per renderlo sicuro.
+
+Le soluzioni principali utilizzate per analizzare la sicurezza sono:
+\begin{itemize}
+    \item \textbf{Security Headers} di Snyk;
+    \item \textbf{ZAP} di Checkmarx;
+    \item \textbf{CSP Evaluator} di Google.
+\end{itemize}
+
+\subsection{Header HTTP}
+Il sito \texttt{https://thermonest.vercel.app/} ha ottenuto un punteggio A+ su \texttt{https://securityheaders.com/}.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{assets/thermonestHeaders.jpg}
+    \caption{Report generato da \texttt{https://securityheaders.com/} per il frontend.}
+    \label{fig:thermonestHeaders}
+\end{figure}
+
+\subsubsection{Header di sicurezza presenti}
+
+\renewcommand{\arraystretch}{1.5} % aumenta lo spazio verticale tra le righe
+\begin{table}[h!]
+  \begin{center}
+    \label{tab:headers}
+    \begin{tabular}{l|c|p{7.5cm}}
+      \textbf{Header} & \textbf{Stato} & \textbf{Analisi} \\
+      \hline
+      Content-Security-Policy (CSP) & Presente & Blocca esecuzione di script da fonti non autorizzate, previene XSS. \\
+      \hline
+      Permissions-Policy & Presente & Disabilita l'accesso a camera, microfono, geolocalizzazione. \\
+      \hline
+      Referrer-Policy & Presente & \texttt{strict-origin-when-cross-origin} limita le informazioni inviate nel referrer. \\
+      \hline
+      Strict-Transport-Security (HSTS) & Presente & \texttt{max-age=63072000; includeSubDomains; preload}, forza HTTPS per tutto il dominio e sottodomini. \\
+      \hline
+      X-Content-Type-Options & Presente & \texttt{nosniff}, impedisce MIME-sniffing del browser. \\
+      \hline
+      X-Frame-Options & Non presente & Sostituito da \texttt{frame-ancestors} nel CSP. \\
+    \end{tabular}
+    \caption{Sintesi degli header di sicurezza.}
+  \end{center}
+\end{table}
+
+\subsection{ZAP}
+ZAP (\textit{Zed Attack Proxy}) è un software gratuito e open source che consente di scansionare applicazioni web e rilevare vulnerabilità,
+configurazioni errate e altri problemi relativi alla sicurezza.
+
+Anche se l'analisi effettuata sul sito \texttt{https://securityheaders.com/} ha dato un risultato molto buono, ZAP ha consentito di analizzare
+più a fondo la sicurezza del frontend di Thermonest, in particolare criticità riguardanti la CSP.
+
+ZAP ha segnalato la mancanza delle seguenti direttive:
+\begin{itemize}
+  \item \texttt{style-src:} specifica le origini da cui si possono caricare gli stili CSS;
+  \item \texttt{frame-src:} i siti che possono essere incorporati tramite \texttt{iframe};
+  \item \texttt{font-src:} controlla da dove possono essere caricati i font;
+  \item \texttt{default-src:} fallback predefinito per le direttive non specificate.
+\end{itemize}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{assets/ZAP.jpg}
+    \caption{Finestra di ZAP durante l'analisi del frontend.}
+    \label{fig:ZAP}
+\end{figure}
+A differenza di \textit{Security Headers},
+\textit{Zed Attack Proxy} effettua dei test che simulano possibili attacchi che possono essere lanciati verso la web app, l'analisi che ha fornito
+ha consentito di inserire le direttive mancanti nella CSP.
+La versione attuale della web app è ospitata su Vercel come \textit{Single Page Application} e siccome è stata utilizzata la libreria di
+componenti React chiamata MUI, gli stili CSS sono generati dinamicamente in linea al momento del rendering.
+
+\texttt{style-src: 'unsafe-inline'} è una soluzione temporanea, non sicura, per garantire il corretto caricamento del CSS e nelle versioni future è prevista
+la sua rimozione, implementando un sistema che genera
+dei \texttt{nonce}\footnote{Nonce: numero generato casualmente che ha un utilizzo solo, usato per autenticazione.} per la CSP come indicato nella documentazione di MUI.
+
+\subsection{CSP Evaluator}
+Un altro sito utilizzato per valutare la sicurezza del frontend è stato il \textit{CSP Evaluator} sviluppato da Google, questo strumento ha
+aiutato a individuare errori nella configurazione del CSP che potrebbero causare attacchi di tipo \textit{Cross-Site Scripting}.
+
+La valutazione è stata fatta selezionando \textit{CSP Version 3} e non sono stati riscontrati errori con severità alta, ma il valutatore
+ha segnalato una possibile problematica per la direttiva \texttt{script-src}.
+L'avvertimento fornito da \textit{CSP Evaluator} segnala che in alcuni casi \texttt{script-src 'self'} può essere problematico se si ospitano
+file JSONP, AngularJS o caricati dagli utenti. Tuttavia, la web app di Thermonest non usa JSONP, AngularJS e non permette agli utenti di caricare
+file, quindi l'utilizzo di \texttt{script-src 'self'} non introduce problemi di sicurezza.
+
+Nonostante ciò, è prevista l'integrazione di nonce per gli script presenti nel frontend nelle versioni successive di Thermonest, così da sostituire
+\texttt{script-src 'self'} con una direttiva \texttt{script-src} basata su \texttt{'nonce-<valore>'} insieme a \texttt{'strict-dynamic'}.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{assets/CSPEvalFrontend.jpg}
+    \caption{Risultato fornito da CSP Evaluator per il frontend.}
+    \label{fig:CSPEvalFrontend}
+\end{figure}
+
+\section{Analisi della sicurezza del backend}
+Anche il backend del sistema Thermonest è stato sottoposto agli stessi test del frontend per valutare la sicurezza e risolvere le problematiche
+inerenti a esso.
+
+\subsection{Header HTTP}
+Gli header del sito \texttt{https://thermonest-server.onrender.com/} sono stati analizzati usando \textit{Security Headers}.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{assets/headerBackend.jpg}
+    \caption{Report generato da \texttt{https://securityheaders.com/} per il backend.}
+    \label{fig:headerBackend}
+\end{figure}
+\FloatBarrier
+\subsubsection{Header di sicurezza presenti}
+\renewcommand{\arraystretch}{1.5}
+\begin{table}[h!]
+  \begin{center}
+    \label{tab:headersBackend}
+    \begin{tabular}{l|c|p{7.5cm}}
+      \textbf{Header} & \textbf{Stato} & \textbf{Analisi} \\
+      \hline
+      Content-Security-Policy (CSP) & Presente & \texttt{script-src 'self'; object-src 'none'; frame-ancestors 'none';} per prevenire attacchi XSS e clickjacking. \\
+      \hline
+      Permissions-Policy & Presente & Disabilita l'accesso a camera, microfono, geolocalizzazione. \\
+      \hline
+      Referrer-Policy & Presente & \texttt{strict-origin-when-cross-origin} limita le informazioni inviate nel referrer. \\
+      \hline
+      Strict-Transport-Security (HSTS) & Presente & \texttt{max-age=31536000; includeSubDomains;} forza HTTPS per tutto il dominio e i sottodomini. \\
+      \hline
+      X-Content-Type-Options & Presente & \texttt{nosniff} impedisce il MIME sniffing. \\
+      \hline
+      X-Frame-Options & Non presente & Sostituito mediante \texttt{frame-ancestors 'none'} all'interno del CSP. \\
+      \hline
+      X-Powered-By & Presente & Rivela l'utilizzo di Express, la sua rimozione è consigliata per ridurre l'esposizione di informazioni. \\
+    \end{tabular}
+    \caption{Sintesi degli header di sicurezza del backend Thermonest.}
+  \end{center}
+\end{table}
+\noindent
+L'analisi ha evidenziato la presenza dell'header \texttt{X-Powered-By}, il quale è stato tempestivamente rimosso per ridurre le informazioni esposte
+riguardanti il server, come indicato da \textit{Security Headers}.
+
+\subsection{ZAP}
+Il backend \texttt{https://thermonest-server.onrender.com} è stato anch'esso analizzato mediante ZAP (\textit{Zed Attack Proxy}) e
+durante la scansione è emersa la mancanza delle seguenti direttive CSP:
+\begin{itemize}
+    \item \texttt{frame-ancestors};
+    \item \texttt{form-action}.
+\end{itemize}
+Queste due direttive non hanno un fallback tramite \texttt{default-src: 'self'} e quindi devono essere definite esplicitamente nella \textit{Content Security Policy}.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{assets/zapBackend.jpg}
+    \caption{Finestra di ZAP durante l'analisi del backend.}
+    \label{fig:zapBackend}
+\end{figure}
+\FloatBarrier
+La figura \ref{fig:zapBackend} mostra la finestra di ZAP con un avviso informativo riguardante la mancanza o configurazione errata
+dell'header \texttt{cache-control}, ma si è osservato che è un falso positivo.
+
+\subsection{CSP Evaluator}
+L'ultimo strumento utilizzato per valutare la sicurezza del server, è stato il \textit{CSP Evaluator} di Google, come per il frontend.
+L'analisi non ha rilevato problemi di severità alta ma ha fatto notare che la direttiva \texttt{script-src} impostata a \texttt{'self'} potrebbe
+causare problemi se si usa JSONP, AngularJS o file caricati dall'utente.
+Similmente al frontend, il server non utilizza JSONP, AngularJS e non consente agli utenti di caricare file.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[scale=0.42]{assets/CSPEvalBackend.jpg}
+    \caption{Risultato fornito da CSP Evaluator per il backend.}
+    \label{fig:CSPEvalBackend}
+\end{figure}
+\FloatBarrier
+
+\chapter{Conclusioni}
+L'obiettivo principale del progetto Thermonest è la progettazione e la realizzazione di un sistema che fornisce una piattaforma web 
+sicura e affidabile per il monitoraggio di sensori IoT e la visualizzazione dei dati in tempo reale.
+Tutti gli obiettivi fissati prima dell'inizio dello sviluppo sono stati raggiunti:
+\begin{itemize}
+    \item la comunicazione tra dispositivo, server e client avviene tramite HTTPS e WSS in modo sicuro;
+    \item l'accesso alle API è protetto;
+    \item la piattaforma web consente la visualizzazione dei dati in tempo reale tramite WebSocket Secure e dei dati storici tramite API REST.
+\end{itemize}
+
+\section{Valutazione del sistema}
+Il sistema è progettato per effettuare letture della temperatura, umidità, qualità dell'aria e pressione ogni due secondi e durante un periodo di circa ventiquattro
+ore ha effettuato oltre quarantatré mila misurazioni per ciascun sensore.
+Il numero teorico di misurazioni in questo arco di tempo può essere calcolato come:
+
+\[
+\frac{24 \cdot 3600}{2} = 43200
+\]
+Il valore osservato in InfluxDB, nella tabella \ref{tab:numeroLetture}, risulta coerente con il numero teorico, confermando il
+corretto funzionamento dell'acquisizione dei dati e l'assenza della perdita di un numero elevato di letture durante la comunicazione.
+\renewcommand{\arraystretch}{1.5}
+\begin{table}[h!]
+  \begin{center}
+    \label{tab:numeroLetture}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{c|l|c|l|l|l|c}
+      \textbf{table} & \textbf{\_measurement} & \textbf{\_field} & \textbf{\_start} & \textbf{\_stop} & \textbf{source} & \textbf{total} \\
+      \hline
+      0 & air\_quality & value & 2026-03-13T23:00:00.000Z & 2026-03-14T23:00:00.000Z & Arduino Matter & 43156 \\
+      \hline
+      1 & humidity & value & 2026-03-13T23:00:00.000Z & 2026-03-14T23:00:00.000Z & Arduino Matter & 43156 \\
+      \hline
+      2 & pressure & value & 2026-03-13T23:00:00.000Z & 2026-03-14T23:00:00.000Z & Arduino Matter & 43156 \\
+      \hline
+      3 & temperature & value & 2026-03-13T23:00:00.000Z & 2026-03-14T23:00:00.000Z & Arduino Matter & 43156 \\
+    \end{tabular}%
+    }
+    \caption{Numero di misurazioni salvate in un giorno.}
+  \end{center}
+\end{table}
+
+\subsection{Latenza di comunicazione}
+Per valutare le prestazioni del sistema, si è misurato il \textit{round-trip time}, ovvero il tempo necessario per l'invio di un pacchetto
+e la ricezione della conferma del suo arrivo alla destinazione. Sono stati raccolti 544 campioni di RTT in totale, nell'arco di
+circa un'ora e mezza.
+
+I seguenti grafici mostrano l'andamento temporale del RTT e la sua distribuzione durante il periodo di test:
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{assets/graficoAndamentoRTT.jpeg}
+    \caption{Grafico dell'andamento temporale del RTT.}
+    \label{fig:graficoAndamentoRTT}
+\end{figure}
+
+Dal grafico in figura \ref{fig:graficoAndamentoRTT} si nota che i valori di RTT sono concentrati attorno ai 34 ms, con alcuni outlier.
+Siccome il \textit{round-trip time} misura il tempo di andata e ritorno, può essere utilizzato per stimare la latenza tra la lettura
+dei dati dall'Arduino e la loro visualizzazione sulla dashboard in React:
+\[
+\text{Latenza} \approx \frac{\text{RTT}}{2}
+\]
+Applicando questa formula alla media del RTT si ottiene:
+\[
+\text{Latenza media} \approx \frac{34.7~\text{ms}}{2} \approx 17.4~\text{ms}
+\]
+La figura \ref{fig:graficoDistribuzioneRTT}, invece, mostra la distribuzione dei valori di \textit{round-trip time} e dall'analisi
+si può vedere che la maggior parte dei valori si concentra attorno ai 34 ms.
+
+
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\linewidth]{assets/graficoDistribuzioneRTT.jpeg}
+    \caption{Grafico per la distribuzione del RTT.}
+    \label{fig:graficoDistribuzioneRTT}
+\end{figure}
+
+\section{Criticità affrontate}
+Durante lo sviluppo, le criticità non sono mancate, soprattutto per quanto riguarda la configurazione della sicurezza, una volta che il server e il
+frontend sono stati ospitati su Render e Vercel rispettivamente.
+
+Oltre alle difficoltà incontrate nella scrittura di una corretta \textit{Content Security Policy}, la gestione in modo sicuro delle
+richieste cross-origin (CORS) e la creazione di un'interfaccia utente che offra una \textit{User Experience} intuitiva sono state
+ulteriori sfide durante lo sviluppo.
+
+Una configurazione errata di CORS avrebbe permesso a domini non autorizzati di interagire con le API del backend, mentre la progettazione
+dell'interfaccia utente ha richiesto un equilibrio tra sicurezza e usabilità. Ad esempio, l'utilizzo di CSP restrittive come \texttt{img-src} limita
+il caricamento delle immagini solamente da origini attendibili e ha causato un piccolo problema nella pagina \textit{Profile} durante
+il caricamento dell'immagine profilo dell'utente.
+
+Il sistema utilizza le versioni gratuite di Render e Vercel, che comportano alcune limitazioni in termini di risorse computazionali,
+disponibilità continua del servizio e prestazioni.
+Ad esempio, il backend ospitato su Render può andare in uno stato di inattività dopo un periodo di inutilizzo e può causare un ritardo per la prima richiesta
+effettuata dal frontend o dall'Arduino Nano Matter.
+
+\section{Sviluppi futuri}
+Il sistema è scalabile e può essere esteso senza modifiche architetturali significative, gli aggiornamenti possibili del progetto
+potrebbero essere:
+\begin{itemize}
+    \item implementazione di nonce per la Content Security Policy;
+    \item supporto di più dispositivi IoT e non solo Arduino;
+    \item miglioramento della pagina \textit{Analytics};
+    \item miglioramento della pagina \textit{Profile};
+    \item mappa per condividere la posizione con la famiglia;
+    \item riduzione della frequenza delle misurazioni, ad esempio non ha senso misurare la temperatura ogni due secondi.
+\end{itemize}
+
+
+%% Fine dei capitoli normali, inizio dei capitoli-appendice (opzionali)
+%% \appendix
+
+%\part{Appendici}
+
+%% Parte conclusiva del documento; tipicamente per riassunto, bibliografia e/o indice analitico.
+\backmatter
+
+%% Riassunto (opzionale)
+%\summary
+%Maecenas tempor elit sed arcu commodo, dapibus sagittis leo egestas. Praesent at ultrices urna. Integer et nibh in augue mollis facilisis sit amet eget magna. Fusce at porttitor sapien. Phasellus imperdiet, felis et molestie vulputate, mauris sapien tincidunt justo, in lacinia velit nisi nec ipsum. Duis elementum pharetra lorem, ut pellentesque nulla congue et. Sed eu venenatis tellus, pharetra cursus felis. Sed et luctus nunc. Aenean commodo, neque a aliquam bibendum, mauris augue fringilla justo, et scelerisque odio mi sit amet diam. Nulla at placerat nibh, nec rutrum urna. Donec ut egestas magna. Aliquam erat volutpat. Phasellus vestibulum justo sed purus mattis, vitae lacinia magna viverra. Nulla rutrum diam dui, vel semper mi mattis ac. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia Curae; Donec id vestibulum lectus, eget tristique est.
+
+%% Bibliografia (praticamente obbligatoria)
+\bibliographystyle{plain_\languagename}%% Carica l'omonimo file .bst, dove \languagename è la lingua attiva.
+%% Nel caso in cui si usi un file .bib (consigliato)
+\bibliography{thud}
+%% Nel caso di bibliografia manuale, usare l'environment thebibliography.
+
+%% Per l'indice analitico, usare il pacchetto makeidx (o analogo).
+
+\end{document}
+
+--- Istruzioni per l'aggiunta di nuove lingue ---
+Per ogni nuova lingua utilizzata aggiungere nel preambolo il seguente spezzone:
+    \addto\captionsitalian{%
+        \def\abstractname{Sommario}%
+        \def\acknowledgementsname{Ringraziamenti}%
+        \def\authorcontactsname{Contatti dell'autore}%
+        \def\candidatename{Candidato}%
+        \def\chairname{Direttore}%
+        \def\conclusionsname{Conclusioni}%
+        \def\cosupervisorname{Co-relatore}%
+        \def\cosupervisorsname{Co-relatori}%
+        \def\cyclename{Ciclo}%
+        \def\datename{Anno accademico}%
+        \def\indexname{Indice analitico}%
+        \def\institutecontactsname{Contatti dell'Istituto}%
+        \def\introductionname{Introduzione}%
+        \def\prefacename{Prefazione}%
+        \def\reviewername{Controrelatore}%
+        \def\reviewersname{Controrelatori}%
+        %% Anno accademico
+        \def\shortdatename{A.A.}%
+        \def\summaryname{Riassunto}%
+        \def\supervisorname{Relatore}%
+        \def\supervisorsname{Relatori}%
+        \def\thesisname{Tesi di \expandafter\ifcase\csname thud@target\endcsname Laurea\or Laurea Magistrale\or Dottorato\fi}%
+        \def\tutorname{Tutor aziendale}%
+        \def\tutorsname{Tutor aziendali}%
+    }
+sostituendo a "italian" (nella 1a riga) il nome della lingua e traducendo le varie voci.
